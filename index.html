@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>VibeBox Pro</title><link rel=manifest href="manifest.json"><meta name=theme-color content=#e50914><style>
+<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>VibeBox Pro</title><link rel=manifest href="manifest.json"><meta name=theme-color content=#e50914><script src="https://js.bytescale.com/upload-widget/v4"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#0b0b10;color:#fff;font-family:Arial}
 header{position:sticky;top:0;background:#111;padding:12px;display:flex;gap:8px;z-index:2}
 .logo{font-size:22px;font-weight:bold}.logo span{color:#e50914}
@@ -6,9 +6,9 @@ input{flex:1;padding:11px;border-radius:20px;border:0;background:#222;color:#fff
 .hero{padding:22px;background:linear-gradient(135deg,#e50914,#300)}.hero h1{margin:0;font-size:34px}
 .cats{display:flex;gap:8px;padding:12px;overflow:auto}.cats button{padding:9px 15px;border-radius:20px;background:#222;color:#fff;border:0;white-space:nowrap}.cats button.on{background:#e50914}
 h2{padding:0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
-.card{background:#181820;border-radius:12px;overflow:hidden;position:relative}.card img{width:100%;height:150px;object-fit:cover}.card div{padding:8px;font-size:14px}.rate{color:#ffc107}.heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border-radius:50%;padding:5px 8px;z-index:1}
+.card{background:#181820;border-radius:12px;overflow:hidden;position:relative}.card img,.card video.thumb{width:100%;height:150px;object-fit:cover;background:#000}.card div{padding:8px;font-size:14px}.rate{color:#ffc107}.heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border-radius:50%;padding:5px 8px;z-index:1}
 .freeBadge{position:absolute;top:6px;left:6px;background:#00c853;color:#fff;font-size:11px;font-weight:bold;padding:4px 7px;border-radius:20px;z-index:1}
-#box{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);padding:18px;z-index:5;overflow:auto}iframe,video{width:100%;height:220px;border:0;border-radius:12px;background:#000}
+#box{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);padding:18px;z-index:5;overflow:auto}iframe,#box video{width:100%;height:220px;border:0;border-radius:12px;background:#000}
 button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-radius:10px;margin:10px 0;font-weight:bold}.close{background:#333}#moreBtn{background:#222;margin:10px 14px;width:calc(100% - 28px)}
 #install,#loginBtn,#shareBtn,#uploadBtn{margin:10px 14px;width:calc(100% - 28px)}#install{display:none}#loginBtn{background:#222}#shareBtn{background:#00c853}#uploadBtn{background:#7b1fa2}
 #premiumBtn{position:fixed;bottom:18px;right:18px;width:auto;padding:13px 18px;border-radius:30px;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.5)}
@@ -21,7 +21,6 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <button id=loginBtn>👤 Login</button>
 <button id=shareBtn>📤 Share VibeBox with Friends</button>
 <button id=uploadBtn>⬆️ Upload My Movie</button>
-<input type=file id=filePick accept="video/*" style="display:none">
 <p id=upStatus style="padding:0 14px"></p>
 <h2>🎥 My Uploads</h2><div class=grid id=upGrid><p>No uploads yet.</p></div>
 <div class=cats id=catsBox></div>
@@ -40,14 +39,18 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <button class=close onclick="document.getElementById('premiumBox').style.display='none'">Close</button>
 </div>
 <script>
-var CLOUD="b6utkr75",PRESET="ml_default";
 var uploads=JSON.parse(localStorage.getItem("uploads")||"[]");
-var upGrid=document.getElementById("upGrid"),upStatus=document.getElementById("upStatus"),filePick=document.getElementById("filePick");
-function showUploads(){upGrid.innerHTML=uploads.length?uploads.map(function(u,i){return '<div class=card onclick="playUpload('+i+')"><img src="'+u.img+'"><div>'+u.t+'<br>▶️ Play</div></div>'}).join(""):"<p>No uploads yet.</p>"}
+var upGrid=document.getElementById("upGrid"),upStatus=document.getElementById("upStatus");
+function showUploads(){upGrid.innerHTML=uploads.length?uploads.map(function(u,i){return '<div class=card onclick="playUpload('+i+')"><video class=thumb src="'+u.url+'" muted preload="metadata" playsinline></video><div>'+u.t+'<br>▶️ Play</div></div>'}).join(""):"<p>No uploads yet.</p>"}
 function playUpload(i){var u=uploads[i];var box=document.getElementById("box");box.style.display="block";box.innerHTML="<h2>"+u.t+"</h2><video src=\""+u.url+"\" controls autoplay playsinline></video><button class=close onclick=\"document.getElementById('box').style.display='none';document.getElementById('box').innerHTML=''\">Close</button>"}
 showUploads();
-document.getElementById("uploadBtn").onclick=function(){filePick.click()};
-filePick.onchange=function(){var f=filePick.files[0];if(!f)return;var name=prompt("Movie name:",f.name)||f.name;upStatus.textContent="⏳ Uploading "+name+"... usifunge page";var fd=new FormData();fd.append("file",f);fd.append("upload_preset",PRESET);fd.append("tags","vibebox");fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload",{method:"POST",body:fd}).then(function(r){return r.json()}).then(function(d){if(d.secure_url){uploads.unshift({t:name,url:d.secure_url,img:d.secure_url.replace(/\.[^.]+$/,".jpg")});localStorage.setItem("uploads",JSON.stringify(uploads));showUploads();upStatus.textContent="✅ Uploaded! "+name}else{upStatus.textContent="❌ Failed: "+((d.error&&d.error.message)||"unknown")}}).catch(function(){upStatus.textContent="❌ Upload failed, check internet"})};
+document.getElementById("uploadBtn").onclick=function(){
+var name=prompt("Movie name:");if(!name)return;
+Bytescale.UploadWidget.open({apiKey:"public_223k2nd3rxpGHtEtVjuJNARhuZS7",maxFileCount:1,mimeTypes:["video/*"]}).then(function(files){
+if(files.length==0){upStatus.textContent="Upload cancelled.";return}
+uploads.unshift({t:name,url:files[0].fileUrl});localStorage.setItem("uploads",JSON.stringify(uploads));showUploads();upStatus.textContent="✅ Uploaded! "+name;
+}).catch(function(e){upStatus.textContent="❌ Failed: "+e.message});
+};
 document.getElementById("shareBtn").onclick=function(){var text="🎬 Watch movies on VibeBox Pro! Trending, trailers and free full movies: ";var url=location.href;if(navigator.share){navigator.share({title:"VibeBox Pro",text:text,url:url})}else{window.open("https://wa.me/?text="+encodeURIComponent(text+url))}};
 var freeMovies=[{t:"Night of the Living Dead",y:"1968",id:"Night.Of.The.Living.Dead_1080p"},{t:"House on Haunted Hill",y:"1959",id:"house_on_haunted_hill_ipod"},{t:"Plan 9 from Outer Space",y:"1959",id:"Plan_9_from_Outer_Space_1959"},{t:"The Terror",y:"1963",id:"RogerCormansTheTerror720p"},{t:"Dementia 13",y:"1963",id:"dementia13"},{t:"Nosferatu",y:"1922",id:"nosferatu.-1922"},{t:"Metropolis",y:"1927",id:"Metropolis1927EnglishVersion"},{t:"Carnival of Souls",y:"1962",id:"CarnivalofSouls"}];
 var freeGrid=document.getElementById("freeGrid");
@@ -60,21 +63,4 @@ var user=localStorage.getItem("user")||"",list=JSON.parse(localStorage.getItem("
 var catsBox=document.getElementById("catsBox"),grid=document.getElementById("grid"),title=document.getElementById("title"),qInput=document.getElementById("q"),box=document.getElementById("box"),moreBtn=document.getElementById("moreBtn"),welcome=document.getElementById("welcome"),loginBtn=document.getElementById("loginBtn"),installBtn=document.getElementById("install");
 ["All","Movies","Series","Action","Comedy","Animation","Drama","Horror","Romance","Thriller","❤️ My List"].forEach(function(c){var b=document.createElement("button");b.textContent=c;b.onclick=function(){setCat(c)};if(c=="All")b.className="on";catsBox.appendChild(b)});
 function setCat(c){cat=c;shown=30;var bs=catsBox.getElementsByTagName("button");for(var i=0;i<bs.length;i++)bs[i].className=(bs[i].textContent==c?"on":"");title.textContent=c=="All"?"🔥 Trending":c;results=trending;show()}
-function match(m){if(cat=="All")return true;if(cat=="Movies")return m.type=="Movie";if(cat=="Series")return m.type=="Series";if(cat=="❤️ My List")return list.indexOf(m.t)>=0;return (m.genres||[]).indexOf(cat)>=0}
-function card(m,i){return '<div class=card><span class=heart onclick="event.stopPropagation();toggleList('+i+')">'+(list.indexOf(m.t)>=0?"❤️":"🤍")+'</span><div onclick="openM('+i+')" style="padding:0"><img loading="lazy" src="'+m.img+'"><div>'+m.t+'<br><span class=rate>★ '+m.r+'</span> '+m.y+'<br>'+m.type+' • '+m.c+'</div></div></div>'}
-function show(){var f=results.filter(match);var h="";for(var i=0;i<f.length&&i<shown;i++)h+=card(f[i],results.indexOf(f[i]));grid.innerHTML=h||"<p>Nothing here yet. Tap 🤍 to add.</p>";moreBtn.style.display=f.length>shown?"block":"none"}
-moreBtn.onclick=function(){shown+=30;show()};
-function toggleList(i){var t=results[i].t;list=list.indexOf(t)>=0?list.filter(function(x){return x!=t}):list.concat(t);localStorage.setItem("list",JSON.stringify(list));show()}
-loginBtn.onclick=function(){var n=prompt("Enter your name:");if(n){user=n;localStorage.setItem("user",n);updateUser()}};
-function updateUser(){if(user){welcome.textContent="Welcome back, "+user+" 👋";loginBtn.textContent="👤 "+user}}updateUser();
-var deferred;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;installBtn.style.display="block"});installBtn.onclick=function(){if(deferred)deferred.prompt()};
-qInput.oninput=function(){var s=qInput.value.trim();if(s.length<3){title.textContent="🔥 Trending";results=trending;shown=30;show();return}title.textContent="🔍 Searching "+s+"...";setTimeout(function(){Promise.all([fetch("https://v3-cinemeta.strem.io/catalog/movie/top/search="+encodeURIComponent(s)+".json").then(function(r){return r.json()}),fetch("https://v3-cinemeta.strem.io/catalog/series/top/search="+encodeURIComponent(s)+".json").then(function(r){return r.json()})]).then(function(a){results=(a[0].metas||[]).concat(a[1].metas||[]).map(map);shown=100;title.textContent="🔍 Results for "+s;var h="";for(var i=0;i<results.length;i++)h+=card(results[i],i);grid.innerHTML=h||"<p>No movie found.</p>";moreBtn.style.display="none"})},600)};
-function map(x){return{id:x.id,t:x.name,c:(x.genres||["Movie"])[0],genres:x.genres||[],type:x.type=="series"?"Series":"Movie",y:x.releaseInfo||"",r:x.imdbRating||"-",img:x.poster||"",desc:x.description||""}}
-function openM(i){var m=results[i];box.style.display="block";box.innerHTML="<h2>"+m.t+"</h2><p>⏳ Loading trailer...</p><button class=close onclick=\"document.getElementById('box').style.display='none'\">Close</button>";fetch("https://v3-cinemeta.strem.io/meta/"+(m.type=="Series"?"series":"movie")+"/"+m.id+".json").then(function(r){return r.json()}).then(function(d){var mt=d.meta||{};var yt=(mt.trailers&&mt.trailers[0]&&mt.trailers[0].source)||(mt.trailerStreams&&mt.trailerStreams[0]&&mt.trailerStreams[0].ytId)||"";var p=yt?'<iframe src="https://www.youtube.com/embed/'+yt+'?autoplay=1&playsinline=1" allow="autoplay;encrypted-media" allowfullscreen></iframe>':"<p>Trailer not available.</p>";box.innerHTML="<h2>"+m.t+"</h2>"+p+"<p>★ "+m.r+" • "+m.y+" • "+m.type+" • "+(m.genres||[]).join(", ")+"</p><p>"+(mt.description||"")+"</p><button onclick=\"toggleList("+i+")\">"+(list.indexOf(m.t)>=0?"❤️ In My List":"🤍 Add to My List")+"</button><button class=close onclick=\"document.getElementById('box').style.display='none'\">Close</button>"})}
-Promise.all([fetch("https://v3-cinemeta.strem.io/catalog/movie/top.json").then(function(r){return r.json()}),fetch("https://v3-cinemeta.strem.io/catalog/series/top.json").then(function(r){return r.json()})]).then(function(a){trending=(a[0].metas||[]).concat(a[1].metas||[]).map(map);results=trending;show()}).catch(function(){grid.innerHTML="<p>Failed, refresh.</p>"});
-var premiumBtn=document.getElementById("premiumBtn");
-function updatePremium(){if(localStorage.getItem("premium")=="yes"){premiumBtn.textContent="👑 Premium Active";premiumBtn.style.background="#ffc107";premiumBtn.style.color="#000"}}
-premiumBtn.onclick=function(){if(localStorage.getItem("premium")=="yes"){alert("👑 You are already Premium!")}else{document.getElementById("premiumBox").style.display="block"}};
-function activatePremium(){var c=document.getElementById("mpesaCode").value.trim();if(c.length<8){alert("Enter a valid M-Pesa code");return}localStorage.setItem("premium","yes");localStorage.setItem("mpesaCode",c);document.getElementById("premiumBox").style.display="none";updatePremium();alert("🎉 Premium unlocked! Thank you.")}
-updatePremium();
-</script></body></html>
+function match(m){if(cat=="All")return true;if(cat=="Movies")return m.type=="Movie";if(cat=="Series")return m.type=="Series";if(cat=="❤️ My List")return list.indexOf(m
