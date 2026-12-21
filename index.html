@@ -7,6 +7,7 @@ input{flex:1;padding:11px;border-radius:20px;border:0;background:#222;color:#fff
 .cats{display:flex;gap:8px;padding:12px;overflow:auto}.cats button{padding:9px 15px;border-radius:20px;background:#222;color:#fff;border:0;white-space:nowrap}.cats button.on{background:#e50914}
 h2{padding:0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
 .card{background:#181820;border-radius:12px;overflow:hidden;position:relative}.card img{width:100%;height:150px;object-fit:cover}.card div{padding:8px;font-size:14px}.rate{color:#ffc107}.heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border-radius:50%;padding:5px 8px;z-index:1}
+.freeBadge{position:absolute;top:6px;left:6px;background:#00c853;color:#fff;font-size:11px;font-weight:bold;padding:4px 7px;border-radius:20px;z-index:1}
 #box{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);padding:18px;z-index:5;overflow:auto}iframe{width:100%;height:220px;border:0;border-radius:12px;background:#000}
 button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-radius:10px;margin:10px 0;font-weight:bold}.close{background:#333}#moreBtn{background:#222;margin:10px 14px;width:calc(100% - 28px)}
 #install,#loginBtn{margin:10px 14px;width:calc(100% - 28px)}#install{display:none}#loginBtn{background:#222}
@@ -18,6 +19,7 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <div class=hero><h1>Movies & Series</h1><p id=welcome>Search any movie in the world</p></div>
 <button id=install>📲 Install VibeBox Pro App</button>
 <button id=loginBtn>👤 Login</button>
+<h2>🎬 Full Movies Free (20)</h2><div class=grid id=freeGrid><p>⏳ Loading free movies...</p></div>
 <div class=cats id=catsBox></div>
 <h2 id=title>🔥 Trending</h2><div class=grid id=grid><p>⏳ Loading...</p></div>
 <button id=moreBtn>⬇️ Load More</button><div id=box></div>
@@ -35,6 +37,21 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <button class=close onclick="document.getElementById('premiumBox').style.display='none'">Close</button>
 </div>
 <script>
+var freeMovies=[
+{t:"Night of the Living Dead",y:"1968",id:"Night.Of.The.Living.Dead_1080p"},
+{t:"House on Haunted Hill",y:"1959",id:"house_on_haunted_hill_ipod"},
+{t:"Plan 9 from Outer Space",y:"1959",id:"Plan_9_from_Outer_Space_1959"},
+{t:"The Terror",y:"1963",id:"RogerCormansTheTerror720p"},
+{t:"Dementia 13",y:"1963",id:"dementia13"},
+{t:"Nosferatu",y:"1922",id:"nosferatu.-1922"},
+{t:"Metropolis",y:"1927",id:"Metropolis1927EnglishVersion"},
+{t:"Carnival of Souls",y:"1962",id:"CarnivalofSouls"}
+];
+var freeGrid=document.getElementById("freeGrid");
+function showFree(){freeGrid.innerHTML=freeMovies.slice(0,20).map(function(m,i){return '<div class=card onclick="playFree('+i+')"><span class=freeBadge>FREE</span><img loading="lazy" src="https://archive.org/services/img/'+m.id+'"><div>'+m.t+'<br>'+m.y+' • Full Movie</div></div>'}).join("")}
+showFree();
+fetch("https://archive.org/advancedsearch.php?q=collection%3Afeature_films+AND+mediatype%3Amovies&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=year&sort%5B%5D=downloads+desc&rows=30&page=1&output=json").then(function(r){return r.json()}).then(function(d){var docs=(d.response&&d.response.docs)||[];docs.forEach(function(x){if(freeMovies.length<20&&x.identifier&&freeMovies.map(function(m){return m.id}).indexOf(x.identifier)<0)freeMovies.push({t:x.title||x.identifier,y:x.year||"",id:x.identifier})});showFree()}).catch(function(){});
+function playFree(i){var m=freeMovies[i];var box=document.getElementById("box");box.style.display="block";box.innerHTML="<h2>"+m.t+" ("+m.y+")</h2><iframe src=\"https://archive.org/embed/"+m.id+"\" allowfullscreen></iframe><p>🎬 Full movie, free</p><button class=close onclick=\"document.getElementById('box').style.display='none';document.getElementById('box').innerHTML=''\">Close</button>"}
 var cat="All",results=[],trending=[],shown=30;
 var user=localStorage.getItem("user")||"",list=JSON.parse(localStorage.getItem("list")||"[]");
 var catsBox=document.getElementById("catsBox"),grid=document.getElementById("grid"),title=document.getElementById("title"),qInput=document.getElementById("q"),box=document.getElementById("box"),moreBtn=document.getElementById("moreBtn"),welcome=document.getElementById("welcome"),loginBtn=document.getElementById("loginBtn"),installBtn=document.getElementById("install");
