@@ -8,9 +8,9 @@ input{flex:1;padding:11px;border-radius:20px;border:0;background:#222;color:#fff
 h2{padding:0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
 .card{background:#181820;border-radius:12px;overflow:hidden;position:relative}.card img{width:100%;height:150px;object-fit:cover}.card div{padding:8px;font-size:14px}.rate{color:#ffc107}.heart{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6);border-radius:50%;padding:5px 8px;z-index:1}
 .freeBadge{position:absolute;top:6px;left:6px;background:#00c853;color:#fff;font-size:11px;font-weight:bold;padding:4px 7px;border-radius:20px;z-index:1}
-#box{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);padding:18px;z-index:5;overflow:auto}iframe{width:100%;height:220px;border:0;border-radius:12px;background:#000}
+#box{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);padding:18px;z-index:5;overflow:auto}iframe,video{width:100%;height:220px;border:0;border-radius:12px;background:#000}
 button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-radius:10px;margin:10px 0;font-weight:bold}.close{background:#333}#moreBtn{background:#222;margin:10px 14px;width:calc(100% - 28px)}
-#install,#loginBtn,#shareBtn{margin:10px 14px;width:calc(100% - 28px)}#install{display:none}#loginBtn{background:#222}#shareBtn{background:#00c853}
+#install,#loginBtn,#shareBtn,#uploadBtn{margin:10px 14px;width:calc(100% - 28px)}#install{display:none}#loginBtn{background:#222}#shareBtn{background:#00c853}#uploadBtn{background:#7b1fa2}
 #premiumBtn{position:fixed;bottom:18px;right:18px;width:auto;padding:13px 18px;border-radius:30px;z-index:9;box-shadow:0 4px 20px rgba(0,0,0,.5)}
 #premiumBox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);padding:22px;z-index:10;overflow:auto;text-align:center}
 #premiumBox input{width:100%;padding:14px;border-radius:10px;text-align:center;text-transform:uppercase}
@@ -20,6 +20,10 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <button id=install>📲 Install VibeBox Pro App</button>
 <button id=loginBtn>👤 Login</button>
 <button id=shareBtn>📤 Share VibeBox with Friends</button>
+<button id=uploadBtn>⬆️ Upload My Movie</button>
+<input type=file id=filePick accept="video/*" style="display:none">
+<p id=upStatus style="padding:0 14px"></p>
+<h2>🎥 My Uploads</h2><div class=grid id=upGrid><p>No uploads yet.</p></div>
 <div class=cats id=catsBox></div>
 <h2 id=title>🔥 Trending</h2><div class=grid id=grid><p>⏳ Loading...</p></div>
 <button id=moreBtn>⬇️ Load More</button>
@@ -27,11 +31,8 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <div id=box></div>
 <button id=premiumBtn>👑 Premium KSh 100</button>
 <div id=premiumBox>
-<h1>👑 VibeBox Premium</h1>
-<p>All movies, unlimited, for a full month</p>
-<h2>KSh 100 / month</h2>
-<p>Send M-Pesa to this number:</p>
-<h2 style="color:#ffc107">0180899604</h2>
+<h1>👑 VibeBox Premium</h1><p>All movies, unlimited, for a full month</p><h2>KSh 100 / month</h2>
+<p>Send M-Pesa to this number:</p><h2 style="color:#ffc107">0180899604</h2>
 <button onclick="navigator.clipboard.writeText('0180899604');alert('Number copied!')">📋 Copy Number</button>
 <p>After sending, enter your M-Pesa code here:</p>
 <input id=mpesaCode placeholder="Example: QK12ABC345">
@@ -39,17 +40,16 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <button class=close onclick="document.getElementById('premiumBox').style.display='none'">Close</button>
 </div>
 <script>
+var CLOUD="b6utkr75",PRESET="ml_default";
+var uploads=JSON.parse(localStorage.getItem("uploads")||"[]");
+var upGrid=document.getElementById("upGrid"),upStatus=document.getElementById("upStatus"),filePick=document.getElementById("filePick");
+function showUploads(){upGrid.innerHTML=uploads.length?uploads.map(function(u,i){return '<div class=card onclick="playUpload('+i+')"><img src="'+u.img+'"><div>'+u.t+'<br>▶️ Play</div></div>'}).join(""):"<p>No uploads yet.</p>"}
+function playUpload(i){var u=uploads[i];var box=document.getElementById("box");box.style.display="block";box.innerHTML="<h2>"+u.t+"</h2><video src=\""+u.url+"\" controls autoplay playsinline></video><button class=close onclick=\"document.getElementById('box').style.display='none';document.getElementById('box').innerHTML=''\">Close</button>"}
+showUploads();
+document.getElementById("uploadBtn").onclick=function(){filePick.click()};
+filePick.onchange=function(){var f=filePick.files[0];if(!f)return;var name=prompt("Movie name:",f.name)||f.name;upStatus.textContent="⏳ Uploading "+name+"... usifunge page";var fd=new FormData();fd.append("file",f);fd.append("upload_preset",PRESET);fd.append("tags","vibebox");fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/video/upload",{method:"POST",body:fd}).then(function(r){return r.json()}).then(function(d){if(d.secure_url){uploads.unshift({t:name,url:d.secure_url,img:d.secure_url.replace(/\.[^.]+$/,".jpg")});localStorage.setItem("uploads",JSON.stringify(uploads));showUploads();upStatus.textContent="✅ Uploaded! "+name}else{upStatus.textContent="❌ Failed: "+((d.error&&d.error.message)||"unknown")}}).catch(function(){upStatus.textContent="❌ Upload failed, check internet"})};
 document.getElementById("shareBtn").onclick=function(){var text="🎬 Watch movies on VibeBox Pro! Trending, trailers and free full movies: ";var url=location.href;if(navigator.share){navigator.share({title:"VibeBox Pro",text:text,url:url})}else{window.open("https://wa.me/?text="+encodeURIComponent(text+url))}};
-var freeMovies=[
-{t:"Night of the Living Dead",y:"1968",id:"Night.Of.The.Living.Dead_1080p"},
-{t:"House on Haunted Hill",y:"1959",id:"house_on_haunted_hill_ipod"},
-{t:"Plan 9 from Outer Space",y:"1959",id:"Plan_9_from_Outer_Space_1959"},
-{t:"The Terror",y:"1963",id:"RogerCormansTheTerror720p"},
-{t:"Dementia 13",y:"1963",id:"dementia13"},
-{t:"Nosferatu",y:"1922",id:"nosferatu.-1922"},
-{t:"Metropolis",y:"1927",id:"Metropolis1927EnglishVersion"},
-{t:"Carnival of Souls",y:"1962",id:"CarnivalofSouls"}
-];
+var freeMovies=[{t:"Night of the Living Dead",y:"1968",id:"Night.Of.The.Living.Dead_1080p"},{t:"House on Haunted Hill",y:"1959",id:"house_on_haunted_hill_ipod"},{t:"Plan 9 from Outer Space",y:"1959",id:"Plan_9_from_Outer_Space_1959"},{t:"The Terror",y:"1963",id:"RogerCormansTheTerror720p"},{t:"Dementia 13",y:"1963",id:"dementia13"},{t:"Nosferatu",y:"1922",id:"nosferatu.-1922"},{t:"Metropolis",y:"1927",id:"Metropolis1927EnglishVersion"},{t:"Carnival of Souls",y:"1962",id:"CarnivalofSouls"}];
 var freeGrid=document.getElementById("freeGrid");
 function showFree(){freeGrid.innerHTML=freeMovies.slice(0,20).map(function(m,i){return '<div class=card onclick="playFree('+i+')"><span class=freeBadge>FREE</span><img loading="lazy" src="https://archive.org/services/img/'+m.id+'"><div>'+m.t+'<br>'+m.y+' • Full Movie</div></div>'}).join("")}
 showFree();
