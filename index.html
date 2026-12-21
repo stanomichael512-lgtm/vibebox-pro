@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>VibeBox Pro</title><link rel=manifest href="manifest.json"><meta name=theme-color content=#e50914><style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b10;color:#fff;font-family:Arial}body.light{background:#f2f2f2;color:#111}body.light header,body.light .cats button,body.light .card{background:#fff;color:#111}body.light input{background:#ddd;color:#111}
+*{box-sizing:border-box}body{margin:0;background:#0b0b10;color:#fff;font-family:Arial}body.light{background:#f2f2f2;color:#111}body.light header,body.light .cats button,body.light .card,body.light footer{background:#fff;color:#111}body.light input{background:#ddd;color:#111}
 header{position:sticky;top:0;background:#111;padding:12px;display:flex;gap:8px;z-index:2;align-items:center}
-.logo{font-size:22px;font-weight:bold}.logo span{color:#e50914}
+.logo{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:bold}.logo span{color:#e50914}.logoIcon{width:38px;height:38px;background:#e50914;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;color:#fff}
 input{flex:1;padding:11px;border-radius:20px;border:0;background:#222;color:#fff}
 .hero{padding:22px;background:linear-gradient(135deg,#e50914,#300)}.hero h1{margin:0;font-size:34px}
 .cats{display:flex;gap:8px;padding:12px;overflow:auto}.cats button{padding:9px 15px;border-radius:20px;background:#222;color:#fff;border:0;white-space:nowrap}.cats button.on{background:#e50914}
@@ -10,8 +10,9 @@ h2{padding:0 14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12p
 #box{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);padding:18px;z-index:5;overflow:auto}iframe{width:100%;height:220px;border:0;border-radius:12px;background:#000}
 button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-radius:10px;margin:10px 0;font-weight:bold}.close{background:#333}#moreBtn{background:#222;margin:10px 14px;width:calc(100% - 28px)}
 #install,#loginBtn,#themeBtn{margin:10px 14px;width:calc(100% - 28px)}#install{display:none}#loginBtn,#themeBtn{background:#222}.topBadge{position:absolute;top:6px;left:6px;background:#e50914;padding:3px 8px;border-radius:10px;font-weight:bold;font-size:12px;z-index:1}.stars{font-size:26px;letter-spacing:4px}.stars span{cursor:pointer}
+footer{background:#111;padding:25px 18px;text-align:center;margin-top:20px}footer h3{margin:0 0 8px}footer p{color:#aaa;font-size:14px;line-height:1.6}footer a{color:#e50914;text-decoration:none;font-weight:bold}.footBtn{background:#222;display:inline-block;width:auto;padding:12px 20px;margin:6px;border-radius:20px;color:#fff;text-decoration:none}
 </style></head><body>
-<header><div class=logo>Vibe<span>Box</span> Pro</div><input id=q placeholder="Search Avengers..."></header>
+<header><div class=logo><div class=logoIcon>V</div>Vibe<span>Box</span> Pro</div><input id=q placeholder="Search Avengers..."></header>
 <div class=hero><h1>Movies & Series</h1><p id=welcome>Search any movie in the world</p></div>
 <button id=install>📲 Install VibeBox Pro App</button>
 <button id=loginBtn>👤 Login</button>
@@ -21,7 +22,9 @@ button{width:100%;background:#e50914;color:#fff;border:0;padding:13px;border-rad
 <h2>🏆 Top 10 Today</h2><div class=grid id=topGrid></div>
 <h2>🆕 New Releases 2026</h2><div class=grid id=newGrid></div>
 <h2 id=title>🔥 Trending</h2><div class=grid id=grid><p>⏳ Loading...</p></div>
-<button id=moreBtn>⬇️ Load More</button><div id=box></div>
+<button id=moreBtn>⬇️ Load More</button>
+<footer><div class=logoIcon style="margin:0 auto 10px">V</div><h3>VibeBox <span style="color:#e50914">Pro</span></h3><p><b>About VibeBox Pro</b><br>VibeBox Pro ni app yako ya kutazama Movies & Series bora duniani.<br>Tafuta movie yoyote, tazama trailer, weka kwenye My List, rate na share na marafiki.</p><p><b>Contact Us</b></p><a class=footBtn href="https://wa.me/254180899604?text=Hi%20VibeBox%20Pro">💬 WhatsApp Us</a><a class=footBtn href="mailto:vibeboxpro@gmail.com">📧 Email Us</a><br><p style="font-size:12px">© 2026 VibeBox Pro • Made with ❤️ by Stano<br>All movies data from TMDB / Stremio</p></footer>
+<div id=box></div>
 <script>
 var cat="All",results=[],trending=[],shown=30;
 var user=localStorage.getItem("user")||"",list=JSON.parse(localStorage.getItem("list")||"[]"),cont=JSON.parse(localStorage.getItem("cont")||"[]"),ratings=JSON.parse(localStorage.getItem("ratings")||"{}");
